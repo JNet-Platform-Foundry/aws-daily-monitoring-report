@@ -143,6 +143,24 @@ A SAR application exists only in the region it was published to, and Lambda need
 code in the function's region — so a deployment in another region needs a listing
 there.
 
+### Releasing
+
+A `vX.Y.Z` tag publishes that version through the **Publish to SAR** workflow
+(`.github/workflows/publish.yml`), in us-east-1 and us-west-1. The tag must equal
+`SemanticVersion` in `template.yaml`. The workflow runs the same gates as a pull
+request on the tagged commit, then builds and packages per region. It leak-checks
+the packaged templates and the built artifact, and then publishes. A region that
+already has the version is skipped, so re-running after a partial failure is safe.
+
+AWS access is GitHub OIDC into a role that can only publish this application. The
+role trusts the repository's `sar-publish` environment, which admits `v*` tags only.
+That environment holds `AWS_SAR_ROLE_ARN`, `SAR_ARTIFACT_BUCKET_US_EAST_1` and
+`SAR_ARTIFACT_BUCKET_US_WEST_1` as secrets, because the ARN and the bucket names
+identify the publishing account and these logs are public.
+
+A published `SemanticVersion` is immutable: bump it, here and in the quick start
+above, before tagging the next release.
+
 ## Checking it works
 
 A stack in `CREATE_COMPLETE` has proved nothing about delivery. Send a report now:

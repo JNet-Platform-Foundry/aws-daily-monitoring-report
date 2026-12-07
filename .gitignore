@@ -1,5 +1,6 @@
 .aws-sam/
 packaged.yaml
+packaged-*.yaml
 samconfig.local.toml
 __pycache__/
 *.pyc
